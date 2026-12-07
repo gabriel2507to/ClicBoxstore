@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <meta name="apple-mobile-web-app-title" content="ClicBox Store" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClicBox Store | Pedidos por WhatsApp en Cuenca, Ecuador</title>
+  <meta name="description" content="Compra rápido y sin vueltas en ClicBox Store desde Cuenca, Ecuador. Productos disponibles con detalle, fotos y pedidos directos por WhatsApp." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ClicBox Store | Pedidos por WhatsApp" />
+  <meta property="og:description" content="Catálogo en vivo con pedidos directos por WhatsApp y coordinación en Cuenca, Ecuador." />
+  <meta property="og:image" content="img/logo-clicbox.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideUpNotif {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .notif-anim {
+      animation: slideUpNotif 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-800 min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Toast de notificación discreto -->
+  <div id="toast-aviso" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white border border-slate-700 px-3.5 py-2 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-1.5 max-w-[90vw]">
+    <span class="text-emerald-400">✓</span>
+    <span id="toast-texto">Listo</span>
+  </div>
+
+  <!-- Notificación flotante discreta de producto en vitrina (no tapa la pantalla) -->
+  <div id="notif-producto"
+       class="hidden notif-anim fixed bottom-3 left-2.5 right-16 sm:bottom-4 sm:left-4 sm:right-auto z-30 max-w-[280px] sm:max-w-[300px] bg-slate-900/95 backdrop-blur-md text-white border border-slate-700/90 rounded-xl shadow-2xl p-2 flex items-center gap-2.5">
+    <img id="notif-img" src="" alt=""
+         class="w-11 h-11 rounded-lg object-contain bg-white p-0.5 shrink-0 border border-slate-700" />
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center justify-between gap-1">
+        <span class="text-[9px] font-extrabold uppercase tracking-wider text-amber-300">
+          ⚡ En vitrina ahora
+        </span>
+        <button type="button" id="btn-cerrar-notif" title="Cerrar notificación"
+                class="w-4 h-4 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 text-[10px] font-bold flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+      <p id="notif-titulo" class="text-[11px] font-extrabold text-white truncate leading-tight"></p>
+      <div class="flex items-center justify-between gap-1.5 mt-1">
+        <span id="notif-precio" class="text-xs font-black text-emerald-400"></span>
+        <button type="button" id="btn-ver-notif"
+                class="text-[10px] font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 px-2 py-0.5 rounded-md transition">
+          Ver →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Superior -->
+  <header class="bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-orange-500/20 shrink-0 overflow-hidden">
+          <img id="logo-marca" src="img/logo-app.png" alt="Logo ClicBox Store"
+               class="w-full h-full object-contain bg-white p-0.5"
+               onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <span class="hidden">⚡</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-xl font-extrabold tracking-tight truncate">ClicBox Store</h1>
+            <span class="hidden md:inline-flex items-center text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+              ● En vivo
+            </span>
+          </div>
+          <p class="text-slate-400 text-[11px] sm:text-xs truncate">Pedidos directos • Cuenca, Ecuador</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a id="btn-contacto-header" href="#" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-500/20 transition">
+          <span>WhatsApp</span>
+        </a>
+        <button id="btn-logout" class="hidden bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-slate-950 font-extrabold text-xs px-3 py-2.5 rounded-xl transition">
+          Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero / Portada con Impacto -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-4 py-6 sm:py-9 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-center">
+      <div class="lg:col-span-7 space-y-2.5 sm:space-y-3">
+        <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full">
+          ✨ Listos para pedir hoy
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+          Lo que buscas, <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-emerald-300">sin vueltas ni intermediarios raros.</span>
+        </h2>
+       <p class="text-slate-300 text-xs sm:text-base max-w-2xl leading-relaxed">
+  Explora la vitrina, abre el detalle y cierra tu pedido al toque por WhatsApp en Cuenca.
+</p>
+        <div class="flex flex-wrap gap-1.5 sm:gap-2 pt-1 text-[11px] sm:text-xs font-semibold text-slate-200">
+          <span class="bg-white/5 border border-white/10 px-2.5 sm:px-3 py-1.5 rounded-lg">🚚 Entrega en Cuenca</span>
+          <span class="bg-white/5 border border-white/10 px-2.5 sm:px-3 py-1.5 rounded-lg">💳 Efectivo / Transferencia</span>
+          <span class="bg-white/5 border border-white/10 px-2.5 sm:px-3 py-1.5 rounded-lg">⚡ Respuesta directa</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 sm:p-5 backdrop-blur-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Búsqueda rápida</span>
+            <span id="hero-count" class="text-xs font-semibold text-slate-300">Cargando...</span>
+          </div>
+          <div class="relative">
+            <input
+              type="text"
+              id="buscador"
+              placeholder="¿Qué estás buscando hoy? (ej. suéter, regalo...)"
+              class="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-900/95 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+            <button type="button" id="btn-limpiar-busqueda" title="Limpiar búsqueda"
+                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold flex items-center justify-center">
+              ✕
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5 items-center">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-200 font-medium cursor-pointer select-none py-1">
+              <input type="checkbox" id="solo-disponibles" checked class="rounded accent-amber-400 w-4 h-4 shrink-0" />
+              <span>Mostrar solo disponibles</span>
+            </label>
+            <select
+              id="ordenar-por"
+              class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="recientes">Más recientes</option>
+              <option value="menor-precio">Precio: menor a mayor</option>
+              <option value="mayor-precio">Precio: mayor a menor</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Barra de Categorías Tipo Chips -->
+  <div class="bg-slate-900 border-b border-slate-800 sticky top-[64px] sm:top-[69px] z-20">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar" id="chips-categoria">
+      <button data-cat="Todos" class="chip-btn active px-4 py-2 rounded-full text-xs font-bold bg-amber-400 text-slate-950 shrink-0 transition active:scale-[0.97]">
+        🔥 Todo
+      </button>
+      <button data-cat="Ropa" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition active:scale-[0.97]">
+        👕 Ropa y Calzado
+      </button>
+      <button data-cat="Hogar" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition active:scale-[0.97]">
+        🏠 Hogar y Decoración
+      </button>
+      <button data-cat="Tecnología" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition active:scale-[0.97]">
+        🎧 Tecnología
+      </button>
+      <button data-cat="Varios" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition active:scale-[0.97]">
+        🎁 Varios / Regalos
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL DE LOGIN (SOLO APARECE AL TOCAR "ADMINISTRAR")      -->
+  <!-- ========================================================= -->
+  <div id="modal-login" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-slate-900">Acceso Administrador</h2>
+        <button id="btn-cerrar-modal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 text-sm font-bold flex items-center justify-center">✕</button>
+      </div>
+      <form id="form-login" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Correo electrónico</label>
+          <input type="email" id="login-email" required placeholder="tu-correo@gmail.com"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Contraseña</label>
+          <input type="password" id="login-pass" required placeholder="••••••••"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 outline-none" />
+        </div>
+        <p id="login-error" class="hidden text-xs text-red-600 font-semibold"></p>
+        <button type="submit" id="btn-submit-login"
+                class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3 rounded-xl shadow transition">
+          Entrar al Panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL DE DETALLE RÁPIDO DEL PRODUCTO                      -->
+  <!-- ========================================================= -->
+  <div id="modal-detalle" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 grid grid-cols-1 md:grid-cols-2">
+      <div class="bg-slate-100 flex flex-col justify-between p-4 sm:p-6 min-h-[230px] sm:min-h-[260px] relative">
+        <button id="btn-cerrar-detalle" class="md:hidden absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/95 text-slate-800 font-bold shadow flex items-center justify-center">✕</button>
+        <div class="flex-1 flex items-center justify-center pt-2">
+          <img id="detalle-img" src="" alt="" class="max-h-56 sm:max-h-64 max-w-full object-contain rounded-xl" />
+        </div>
+        <div id="detalle-thumbs" class="flex items-center justify-center gap-2 pt-3"></div>
+      </div>
+      <div class="p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="detalle-cat" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full"></span>
+            <button id="btn-cerrar-detalle-desktop" class="hidden md:inline-flex text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+          </div>
+          <h3 id="detalle-titulo" class="text-lg sm:text-xl font-black text-slate-900 leading-snug"></h3>
+          <span id="detalle-estado" class="inline-block text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md"></span>
+          <p id="detalle-desc" class="text-sm text-slate-600 leading-relaxed pt-1"></p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex items-baseline gap-2.5">
+            <span id="detalle-precio" class="text-2xl font-black text-slate-900"></span>
+            <span id="detalle-precio-antes" class="text-sm line-through text-slate-400 font-medium"></span>
+          </div>
+          <div class="grid grid-cols-2 sm:flex items-center gap-2">
+            <button type="button" id="detalle-copiar" class="px-3 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold transition">
+              🔗 Copiar
+            </button>
+            <a id="detalle-reenviar" href="#" target="_blank" rel="noopener"
+               class="px-3 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold text-center transition">
+              📤 Reenviar
+            </a>
+            <a id="detalle-whatsapp" href="#" target="_blank" rel="noopener"
+               class="col-span-2 sm:flex-1 text-center bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-sm py-3 px-4 rounded-xl shadow transition">
+              ⚡ Pedir
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PANEL DE ADMINISTRACIÓN (SOLO VISIBLE CON SESIÓN ACTIVA)  -->
+  <!-- ========================================================= -->
+  <section id="panel-admin" class="hidden max-w-6xl w-full mx-auto px-3.5 sm:px-4 pt-5">
+    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-6 shadow-md">
+      <div class="border-b border-amber-200 pb-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">Panel de Productos en Vivo</h2>
+          <p class="text-xs text-slate-600">Agrega, edita o marca agotados al instante (hasta 3 fotos por producto).</p>
+        </div>
+        <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full">
+          Sesión verificada
+        </span>
+      </div>
+
+      <form id="form-producto" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <input type="hidden" id="edit-id" value="" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Título del producto *</label>
+          <input type="text" id="prod-titulo" required placeholder="Ej. Suéter cruzado GAP"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-slate-900 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Precio venta ($) *</label>
+          <input type="number" id="prod-precio" step="0.01" min="0" required placeholder="28.00"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-slate-900 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Precio anterior tachado (opcional)</label>
+          <input type="number" id="prod-precio-antes" step="0.01" min="0" placeholder="35.00"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-slate-900 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Categoría</label>
+          <select id="prod-categoria"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-slate-900 outline-none">
+            <option value="Ropa">Ropa</option>
+            <option value="Hogar">Hogar</option>
+            <option value="Tecnología">Tecnología</option>
+            <option value="Varios">Varios</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Estado</label>
+          <input type="text" id="prod-estado" value="Nuevo (Sin uso)"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-slate-900 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Fotos (hasta 3 desde galería o link directo)</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="file" id="prod-archivo" accept="image/*" multiple
+                   class="w-full sm:w-1/2 text-xs text-slate-600 file:mr-2 file:py-2 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800" />
+            <input type="text" id="prod-imagen-url" placeholder="https://..."
+                   class="w-full sm:w-1/2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-slate-900 outline-none" />
+          </div>
+        </div>
+
+        <!-- Vista previa rápida de las fotos antes de guardar -->
+        <div id="preview-foto-box" class="hidden sm:col-span-2 lg:col-span-3 bg-white border border-amber-200 rounded-xl p-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="preview-foto-lista" class="flex items-center gap-2 shrink-0"></div>
+            <div class="truncate">
+              <p class="text-xs font-bold text-slate-800">Vista previa de fotos listas</p>
+              <p id="preview-foto-sub" class="text-[11px] text-slate-500 truncate">Se mostrarán en este orden</p>
+            </div>
+          </div>
+          <button type="button" id="btn-quitar-preview" class="text-xs font-bold text-rose-600 hover:underline shrink-0">Quitar</button>
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-3">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Descripción breve *</label>
+          <textarea id="prod-descripcion" rows="2" required placeholder="Detalles, tallas, medidas o entrega en Cuenca..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-slate-900 outline-none"></textarea>
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="prod-disponible" checked class="rounded accent-slate-900 w-4 h-4" />
+            <span>Disponible para venta inmediata</span>
+          </label>
+
+          <div class="flex gap-2">
+            <button type="button" id="btn-cancelar-edicion" class="hidden flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+              Cancelar
+            </button>
+            <button type="submit" id="btn-guardar-prod"
+                    class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow transition">
+              + Publicar Producto
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Vitrina Principal -->
+  <main class="bg-slate-50 flex-1 py-5 sm:py-7">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-5">
+        <div>
+          <h3 id="titulo-seccion" class="text-base sm:text-xl font-black text-slate-900">Todos los productos</h3>
+          <p id="contador" class="text-xs text-slate-500 font-medium">Cargando...</p>
+        </div>
+        <span class="text-[11px] sm:text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+          ✓ Pedidos directos por WhatsApp
+        </span>
+      </div>
+
+      <div id="grid-productos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+
+      <div id="sin-resultados" class="hidden text-center py-12 px-4 bg-white rounded-3xl border border-slate-200 shadow-xs mt-4">
+        <p class="text-slate-700 font-bold text-sm sm:text-base">No hay productos que coincidan con tu filtro.</p>
+        <p class="text-slate-400 text-xs mt-1">Prueba cambiando la categoría o desactivando el filtro de disponibles.</p>
+        <button id="btn-reset-filtros" class="mt-4 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          Ver todo
+        </button>
+      </div>
+    </div>
+  </main>
+
+ 
+<!-- Pie de página -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-4 py-6 flex flex-col items-center gap-3 text-xs">
+      <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-center sm:text-left flex flex-col sm:flex-row items-center gap-2.5">
+          <img src="img/logo-app.png" alt="Logo ClicBox Store"
+               class="h-8 w-auto object-contain rounded-lg bg-white/95 p-1 shrink-0 shadow-xs" />
+          <div>
+            <p class="font-bold text-white flex items-center justify-center sm:justify-start gap-1.5">
+              <span>⚡ ClicBox Store</span>
+              <span class="text-slate-600">•</span>
+              <span class="text-amber-300 font-semibold">📍 Cuenca, Ecuador</span>
+            </p>
+            <p class="mt-0.5 text-slate-400">
+              🚚 Entrega coordinada o 🤝 retiro acordado • 💬 Atención directa por WhatsApp.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="Terminosycondiciones.html" class="px-3.5 py-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-amber-300 font-semibold transition">
+            📜 Términos y Privacidad
+          </a>
+          <button id="btn-abrir-admin" class="px-4 py-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-amber-300 font-semibold transition">
+            ⚙️ 
+          </button>
+        </div>
+      </div>
+
+      <!-- Aviso Legal + ACEPTACIÓN IMPLÍCITA -->
+      <div class="mt-1 pt-4 border-t border-slate-800/80 max-w-2xl mx-auto text-[11px] text-slate-400 leading-relaxed text-justify space-y-2">
+        <p>
+          ⚖️ <strong class="text-slate-200">Aviso Legal:</strong> La información, precios y disponibilidad mostrados en
+          <strong class="text-slate-200">⚡ ClicBox Store</strong> son referenciales y están sujetos a confirmación directa por WhatsApp 💬
+          (<strong class="text-slate-200">+593 99 266 1432</strong>) y coordinación en <strong class="text-slate-200">📍 Cuenca, Ecuador</strong>. Navegar en el sitio,
+          consultar productos o iniciar un pedido implica el conocimiento y aceptación de nuestros 📜
+          <a href="Terminosycondiciones.html" class="text-amber-300 font-semibold underline hover:text-amber-200">
+            Términos, Condiciones y Políticas de Privacidad (LOPDP)
+          </a>.
+        </p>
+        <p>
+          🛡️ Todo el código, diseño de interfaz, estructura y contenidos propios de <strong class="text-slate-200">⚡ ClicBox Store</strong>
+          (desarrollado por <strong class="text-slate-200">🚀 VerifiOS</strong>) están protegidos conforme a la normativa de propiedad
+          intelectual aplicable. 🚫 Queda prohibida la copia, reproducción o extracción no autorizada del sitio o su código.
+        </p>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800/80 w-full flex flex-col items-center gap-2 text-center text-slate-400">
+        <a href="https://verifios.verificarecuador.com" target="_blank" rel="noopener" class="inline-block transition-transform hover:scale-105">
+          <img src="img/logoos.png" alt="VerifiOS Logo" class="h-8 w-auto object-contain mx-auto filter grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all">
+        </a>
+        <p>
+          © 2026 ✨ ClicBox Store. Un producto web desarrollado por 
+          <strong class="text-slate-300 font-semibold">🚀 VerifiOS</strong>.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  
+  <!-- Firebase SDK (Modular v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const MI_WHATSAPP = "593992661432";
+    const NOMBRE_TIENDA = "ClicBox Store";
+    const IMAGEN_DEFECTO = "https://via.placeholder.com/400x300?text=Sin+Foto";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDhcZtyTwfZWZvuc5yoUNEpBGIU-foTJE8",
+      authDomain: "dropmarket-8de67.firebaseapp.com",
+      projectId: "dropmarket-8de67",
+      storageBucket: "dropmarket-8de67.firebasestorage.app",
+      messagingSenderId: "217627296595",
+      appId: "1:217627296595:web:1d20c1a9756ad61a45d7a6",
+      measurementId: "G-2BLWKP859M"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const productosCol = collection(db, "productos");
+
+    let usuarioAdmin = null;
+    let productos = [];
+    let categoriaActiva = "Todos";
+    let yaAbrioHash = false;
+    let fotosPreviewActuales = [];
+
+    // Estado de notificaciones flotantes discretas
+    let indiceNotif = 0;
+    let notifActualProd = null;
+    let notifPausadaPorUsuario = false;
+    let notifVisibleTimer = null;
+
+    const grid = document.getElementById("grid-productos");
+    const contador = document.getElementById("contador");
+    const heroCount = document.getElementById("hero-count");
+    const tituloSeccion = document.getElementById("titulo-seccion");
+    const sinResultados = document.getElementById("sin-resultados");
+    const inputBuscador = document.getElementById("buscador");
+    const btnLimpiarBusqueda = document.getElementById("btn-limpiar-busqueda");
+    const checkDisponibles = document.getElementById("solo-disponibles");
+    const selectOrden = document.getElementById("ordenar-por");
+    const btnHeader = document.getElementById("btn-contacto-header");
+
+    const notifBox = document.getElementById("notif-producto");
+    const notifImg = document.getElementById("notif-img");
+    const notifTitulo = document.getElementById("notif-titulo");
+    const notifPrecio = document.getElementById("notif-precio");
+
+    function obtenerFotosProducto(prod) {
+      if (Array.isArray(prod.imagenes) && prod.imagenes.length > 0) {
+        return prod.imagenes.filter(Boolean).slice(0, 3);
+      }
+      if (prod.imagen) {
+        return [prod.imagen];
+      }
+      return [IMAGEN_DEFECTO];
+    }
+
+    let toastTimer = null;
+    function mostrarToast(texto) {
+      const box = document.getElementById("toast-aviso");
+      document.getElementById("toast-texto").textContent = texto;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 2400);
+    }
+
+    function ocultarNotifProducto() {
+      notifBox.classList.add("hidden");
+      clearTimeout(notifVisibleTimer);
+    }
+
+    function mostrarSiguienteNotifProducto() {
+      if (notifPausadaPorUsuario) return;
+      const disponibles = productos.filter(p => p.disponible !== false);
+      if (disponibles.length === 0) {
+        ocultarNotifProducto();
+        return;
+      }
+
+      const prod = disponibles[indiceNotif % disponibles.length];
+      indiceNotif = (indiceNotif + 1) % disponibles.length;
+      notifActualProd = prod;
+
+      const fotos = obtenerFotosProducto(prod);
+      notifImg.src = fotos[0];
+      notifImg.alt = prod.titulo;
+      notifTitulo.textContent = prod.titulo;
+      notifPrecio.textContent = `$${Number(prod.precio).toFixed(2)}`;
+
+      notifBox.classList.remove("hidden");
+      clearTimeout(notifVisibleTimer);
+      notifVisibleTimer = setTimeout(() => {
+        ocultarNotifProducto();
+      }, 6500);
+    }
+
+    document.getElementById("btn-cerrar-notif").addEventListener("click", (e) => {
+      e.stopPropagation();
+      notifPausadaPorUsuario = true;
+      ocultarNotifProducto();
+    });
+
+    document.getElementById("btn-ver-notif").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!notifActualProd) return;
+      ocultarNotifProducto();
+      abrirDetalle(notifActualProd, 0);
+    });
+
+    notifBox.addEventListener("click", () => {
+      if (!notifActualProd) return;
+      ocultarNotifProducto();
+      abrirDetalle(notifActualProd, 0);
+    });
+
+    setInterval(() => {
+      if (!notifPausadaPorUsuario && productos.length > 0 && notifBox.classList.contains("hidden")) {
+        mostrarSiguienteNotifProducto();
+      }
+    }, 14000);
+
+    const msgGeneral = `¡Hola! 👋 Vengo desde *${NOMBRE_TIENDA}* (Cuenca) y quiero hacer una consulta. ¿Me ayudas por favor?`;
+    btnHeader.href = `https://wa.me/${MI_WHATSAPP}?text=${encodeURIComponent(msgGeneral)}`;
+
+    // Chips de categoría
+    document.querySelectorAll(".chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chip-btn").forEach(b => {
+          b.classList.remove("bg-amber-400", "text-slate-950");
+          b.classList.add("bg-slate-800", "text-slate-300");
+        });
+        btn.classList.remove("bg-slate-800", "text-slate-300");
+        btn.classList.add("bg-amber-400", "text-slate-950");
+
+        categoriaActiva = btn.dataset.cat;
+        tituloSeccion.textContent = categoriaActiva === "Todos" ? "Todos los productos" : `Categoría: ${categoriaActiva}`;
+        renderizarProductos();
+      });
+    });
+
+    // Modal detalle rápido
+    const modalDetalle = document.getElementById("modal-detalle");
+    function setFotoDetalle(src, titulo) {
+      const img = document.getElementById("detalle-img");
+      img.src = src;
+      img.alt = titulo;
+    }
+
+    function abrirDetalle(prod, indiceInicial = 0) {
+      ocultarNotifProducto();
+      const galeria = obtenerFotosProducto(prod);
+      const idxSafe = Math.min(Math.max(indiceInicial, 0), galeria.length - 1);
+
+      setFotoDetalle(galeria[idxSafe], prod.titulo);
+      document.getElementById("detalle-cat").textContent = prod.categoria;
+      document.getElementById("detalle-titulo").textContent = prod.titulo;
+      document.getElementById("detalle-estado").textContent = prod.estado || "Disponible";
+      document.getElementById("detalle-desc").textContent = prod.descripcion;
+      document.getElementById("detalle-precio").textContent = `$${Number(prod.precio).toFixed(2)}`;
+
+      const thumbsEl = document.getElementById("detalle-thumbs");
+      thumbsEl.innerHTML = "";
+      if (galeria.length > 1) {
+        galeria.forEach((fotoSrc, idx) => {
+          const btnThumb = document.createElement("button");
+          btnThumb.type = "button";
+          btnThumb.className = `w-12 h-12 rounded-xl border-2 p-1 bg-white overflow-hidden transition ${idx === idxSafe ? 'border-slate-950 scale-105' : 'border-slate-200 opacity-75 hover:opacity-100'}`;
+          btnThumb.innerHTML = `<img src="${fotoSrc}" alt="Foto ${idx + 1}" class="w-full h-full object-contain" />`;
+          btnThumb.addEventListener("click", () => {
+            setFotoDetalle(fotoSrc, prod.titulo);
+            thumbsEl.querySelectorAll("button").forEach((b, i) => {
+              b.className = `w-12 h-12 rounded-xl border-2 p-1 bg-white overflow-hidden transition ${i === idx ? 'border-slate-950 scale-105' : 'border-slate-200 opacity-75 hover:opacity-100'}`;
+            });
+          });
+          thumbsEl.appendChild(btnThumb);
+        });
+      }
+
+      const antesEl = document.getElementById("detalle-precio-antes");
+      if (prod.precioAntes && Number(prod.precioAntes) > Number(prod.precio)) {
+        antesEl.textContent = `$${Number(prod.precioAntes).toFixed(2)}`;
+        antesEl.classList.remove("hidden");
+      } else {
+        antesEl.classList.add("hidden");
+      }
+
+      document.getElementById("detalle-reenviar").href = generarLinkReenviarWhatsApp(prod);
+
+      const waBtn = document.getElementById("detalle-whatsapp");
+      waBtn.href = generarLinkWhatsApp(prod);
+      if (!prod.disponible) {
+        waBtn.classList.add("bg-slate-300", "text-slate-600", "pointer-events-none");
+        waBtn.classList.remove("bg-emerald-500", "hover:bg-emerald-600", "text-slate-950");
+        waBtn.textContent = "Agotado";
+      } else {
+        waBtn.classList.remove("bg-slate-300", "text-slate-600", "pointer-events-none");
+        waBtn.classList.add("bg-emerald-500", "hover:bg-emerald-600", "text-slate-950");
+        waBtn.textContent = "⚡ Pedir";
+      }
+
+      document.getElementById("detalle-copiar").onclick = () => copiarEnlace(prod.id);
+      modalDetalle.classList.remove("hidden");
+    }
+
+    function cerrarDetalle() {
+      modalDetalle.classList.add("hidden");
+    }
+    document.getElementById("btn-cerrar-detalle").addEventListener("click", cerrarDetalle);
+    document.getElementById("btn-cerrar-detalle-desktop").addEventListener("click", cerrarDetalle);
+    modalDetalle.addEventListener("click", (e) => {
+      if (e.target === modalDetalle) cerrarDetalle();
+    });
+
+    // Auth
+    onAuthStateChanged(auth, (user) => {
+      usuarioAdmin = user;
+      document.getElementById("panel-admin").classList.toggle("hidden", !user);
+      document.getElementById("btn-logout").classList.toggle("hidden", !user);
+      document.getElementById("btn-abrir-admin").classList.toggle("hidden", !!user);
+      renderizarProductos();
+    });
+
+    document.getElementById("btn-abrir-admin").addEventListener("click", () => {
+      document.getElementById("login-error").classList.add("hidden");
+      document.getElementById("modal-login").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-cerrar-modal").addEventListener("click", () => {
+      document.getElementById("modal-login").classList.add("hidden");
+    });
+
+    document.getElementById("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      const errEl = document.getElementById("login-error");
+      const btn = document.getElementById("btn-submit-login");
+
+      btn.disabled = true;
+      btn.textContent = "Entrando...";
+      errEl.classList.add("hidden");
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        document.getElementById("modal-login").classList.add("hidden");
+        document.getElementById("form-login").reset();
+        mostrarToast("Sesión iniciada");
+      } catch (err) {
+        errEl.textContent = "Correo o contraseña incorrectos.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar al Panel";
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      signOut(auth);
+      mostrarToast("Sesión cerrada");
+    });
+
+    // Firestore en tiempo real
+    const q = query(productosCol, orderBy("creadoEn", "desc"));
+    onSnapshot(q, (snapshot) => {
+      productos = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderizarProductos();
+
+      if (productos.length > 0 && notifBox.classList.contains("hidden") && !notifPausadaPorUsuario) {
+        setTimeout(() => {
+          if (notifBox.classList.contains("hidden")) mostrarSiguienteNotifProducto();
+        }, 1800);
+      }
+
+      if (!yaAbrioHash && window.location.hash) {
+        const targetId = window.location.hash.slice(1);
+        const encontrado = productos.find(p => p.id === targetId);
+        if (encontrado) {
+          yaAbrioHash = true;
+          setTimeout(() => {
+            const el = document.getElementById(targetId);
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+            abrirDetalle(encontrado);
+          }, 250);
+        }
+      }
+    }, (err) => {
+      console.error(err);
+      contador.textContent = "Error al cargar productos.";
+    });
+
+    // Vista previa de hasta 3 fotos
+    const previewBox = document.getElementById("preview-foto-box");
+    const previewLista = document.getElementById("preview-foto-lista");
+    const previewSub = document.getElementById("preview-foto-sub");
+    const inputArchivo = document.getElementById("prod-archivo");
+    const inputUrlImg = document.getElementById("prod-imagen-url");
+
+    function actualizarPreview(listaFotos) {
+      const limpias = (listaFotos || []).filter(Boolean).slice(0, 3);
+      fotosPreviewActuales = limpias;
+      previewLista.innerHTML = "";
+
+      if (limpias.length > 0) {
+        limpias.forEach((src, i) => {
+          const item = document.createElement("img");
+          item.src = src;
+          item.alt = `Vista previa ${i + 1}`;
+          item.className = "w-14 h-14 object-contain rounded-lg bg-slate-100 p-1 border border-slate-200";
+          previewLista.appendChild(item);
+        });
+        previewSub.textContent = `${limpias.length} foto${limpias.length === 1 ? "" : "s"} lista${limpias.length === 1 ? "" : "s"} (máx. 3)`;
+        previewBox.classList.remove("hidden");
+      } else {
+        previewBox.classList.add("hidden");
+      }
+    }
+
+    function comprimirImagen(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const MAX_WIDTH = 650;
+            const scale = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    inputArchivo.addEventListener("change", async () => {
+      const archivos = Array.from(inputArchivo.files || []).slice(0, 3);
+      if (archivos.length === 0) return;
+      const comprimidas = await Promise.all(archivos.map(comprimirImagen));
+      inputUrlImg.value = "";
+      actualizarPreview(comprimidas);
+    });
+
+    inputUrlImg.addEventListener("input", () => {
+      const val = inputUrlImg.value.trim();
+      inputArchivo.value = "";
+      actualizarPreview(val ? [val] : []);
+    });
+
+    document.getElementById("btn-quitar-preview").addEventListener("click", () => {
+      inputArchivo.value = "";
+      inputUrlImg.value = "";
+      actualizarPreview([]);
+    });
+
+    document.getElementById("form-producto").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!usuarioAdmin) return;
+
+      const btnGuardar = document.getElementById("btn-guardar-prod");
+      btnGuardar.disabled = true;
+      btnGuardar.textContent = "Guardando...";
+
+      try {
+        const editId = document.getElementById("edit-id").value;
+        const titulo = document.getElementById("prod-titulo").value.trim();
+        const precio = parseFloat(document.getElementById("prod-precio").value) || 0;
+        const precioAntesRaw = parseFloat(document.getElementById("prod-precio-antes").value);
+        const precioAntes = !isNaN(precioAntesRaw) && precioAntesRaw > precio ? precioAntesRaw : null;
+        const categoria = document.getElementById("prod-categoria").value;
+        const estado = document.getElementById("prod-estado").value.trim() || "Nuevo";
+        const descripcion = document.getElementById("prod-descripcion").value.trim();
+        const disponible = document.getElementById("prod-disponible").checked;
+        const urlInput = inputUrlImg.value.trim();
+
+        let fotosFinales = [];
+        if (fotosPreviewActuales.length > 0) {
+          fotosFinales = fotosPreviewActuales.slice(0, 3);
+        } else if (urlInput) {
+          fotosFinales = [urlInput];
+        } else if (editId) {
+          const actual = productos.find(p => p.id === editId);
+          if (actual) fotosFinales = obtenerFotosProducto(actual);
+        }
+
+        if (fotosFinales.length === 0) {
+          fotosFinales = [IMAGEN_DEFECTO];
+        }
+
+        const payload = {
+          titulo,
+          precio,
+          precioAntes,
+          categoria,
+          estado,
+          descripcion,
+          disponible,
+          imagen: fotosFinales[0],
+          imagenes: fotosFinales
+        };
+
+        if (editId) {
+          await updateDoc(doc(db, "productos", editId), payload);
+          mostrarToast("Producto actualizado");
+        } else {
+          await addDoc(productosCol, { ...payload, creadoEn: serverTimestamp() });
+          mostrarToast("Producto publicado en vivo");
+        }
+
+        limpiarFormulario();
+      } catch (err) {
+        alert("No se pudo guardar el producto. Revisa el tamaño de las fotos o tu sesión.");
+        console.error(err);
+      } finally {
+        btnGuardar.disabled = false;
+        btnGuardar.textContent = "+ Publicar Producto";
+      }
+    });
+
+    function limpiarFormulario() {
+      document.getElementById("form-producto").reset();
+      document.getElementById("edit-id").value = "";
+      document.getElementById("prod-estado").value = "Nuevo (Sin uso)";
+      document.getElementById("prod-disponible").checked = true;
+      actualizarPreview([]);
+      document.getElementById("btn-guardar-prod").textContent = "+ Publicar Producto";
+      document.getElementById("btn-cancelar-edicion").classList.add("hidden");
+    }
+
+    document.getElementById("btn-cancelar-edicion").addEventListener("click", limpiarFormulario);
+
+    function obtenerUrlProducto(id) {
+      return `${window.location.origin}${window.location.pathname}#${id}`;
+    }
+
+    function generarLinkWhatsApp(producto) {
+      const precioFmt = `$${Number(producto.precio).toFixed(2)}`;
+      const lineaAntes = (producto.precioAntes && Number(producto.precioAntes) > Number(producto.precio))
+        ? `\n🏷️ *Antes:* ~$${Number(producto.precioAntes).toFixed(2)}~`
+        : "";
+      const linkProd = obtenerUrlProducto(producto.id);
+
+      const mensaje = [
+        `¡Hola! 👋 Quiero pedir esto:`,
+        ``,
+        `📦 *Producto:* ${producto.titulo}`,
+        `📂 *Categoría:* ${producto.categoria || "General"}`,
+        `✨ *Estado:* ${producto.estado || "Disponible"}`,
+        `💵 *Precio:* ${precioFmt}${lineaAntes}`,
+        `🔗 *Enlace:* ${linkProd}`,
+        ``,
+        `¿Sigue disponible para coordinar en Cuenca? 📍`
+      ].join("\n");
+
+      return `https://wa.me/${MI_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+    }
+
+    function generarLinkReenviarWhatsApp(producto) {
+      const precioFmt = `$${Number(producto.precio).toFixed(2)}`;
+      const linkProd = obtenerUrlProducto(producto.id);
+      const texto = `🔥 *${producto.titulo}* — *${precioFmt}*\n${producto.estado || "Disponible"} • ${NOMBRE_TIENDA}\n👉 Ver aquí: ${linkProd}`;
+      return `https://wa.me/?text=${encodeURIComponent(texto)}`;
+    }
+
+    function copiarEnlace(id) {
+      navigator.clipboard.writeText(obtenerUrlProducto(id)).then(() => mostrarToast("Enlace copiado"));
+    }
+
+    function renderizarProductos() {
+      const texto = inputBuscador.value.toLowerCase().trim();
+      btnLimpiarBusqueda.classList.toggle("hidden", !texto);
+
+      const soloDisp = checkDisponibles.checked;
+      const orden = selectOrden.value;
+
+      let lista = productos.filter(p => {
+        const matchTexto = (p.titulo || "").toLowerCase().includes(texto) || (p.descripcion || "").toLowerCase().includes(texto);
+        const matchCat = categoriaActiva === "Todos" || p.categoria === categoriaActiva;
+        const matchDisp = !soloDisp || p.disponible !== false || !!usuarioAdmin;
+        return matchTexto && matchCat && matchDisp;
+      });
+
+      if (orden === "menor-precio") lista.sort((a, b) => Number(a.precio) - Number(b.precio));
+      if (orden === "mayor-precio") lista.sort((a, b) => Number(b.precio) - Number(a.precio));
+
+      heroCount.textContent = `${productos.length} en vitrina`;
+      contador.textContent = `${lista.length} resultado${lista.length === 1 ? "" : "s"}`;
+
+      grid.innerHTML = "";
+      if (lista.length === 0) {
+        sinResultados.classList.remove("hidden");
+        return;
+      }
+      sinResultados.classList.add("hidden");
+
+      lista.forEach(prod => {
+        const galeria = obtenerFotosProducto(prod);
+        const fotoPortada = galeria[0];
+        const tieneOferta = prod.precioAntes && Number(prod.precioAntes) > Number(prod.precio);
+        const pctOferta = tieneOferta ? Math.round(((Number(prod.precioAntes) - Number(prod.precio)) / Number(prod.precioAntes)) * 100) : 0;
+
+        const card = document.createElement("article");
+        card.id = prod.id;
+        card.className = "group bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col justify-between";
+
+        card.innerHTML = `
+          <div>
+            <div class="relative bg-slate-100 h-52 sm:h-56 w-full flex items-center justify-center p-3 cursor-pointer overflow-hidden zona-detalle">
+              <img src="${fotoPortada}" alt="${prod.titulo}"
+                   class="foto-principal max-h-full max-w-full object-contain rounded-xl group-hover:scale-105 transition-transform duration-200 ${!prod.disponible ? 'opacity-45 grayscale' : ''}"
+                   loading="lazy" />
+
+              <span class="absolute top-3 left-3 bg-slate-900/85 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-xs">
+                ${prod.categoria}
+              </span>
+
+              ${!prod.disponible
+                ? `<span class="absolute top-3 right-3 bg-rose-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">Agotado</span>`
+                : tieneOferta
+                  ? `<span class="absolute top-3 right-3 bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-1 rounded-full shadow">-${pctOferta}%</span>`
+                  : `<span class="absolute top-3 right-3 bg-emerald-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">Disponible</span>`
+              }
+
+              ${galeria.length > 1
+                ? `<span class="absolute bottom-3 right-3 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-xs">📷 ${galeria.length} fotos</span>`
+                : ""
+              }
+            </div>
+
+            ${galeria.length > 1 ? `
+              <div class="px-4 pt-2.5 flex items-center gap-1.5">
+                ${galeria.map((fSrc, i) => `
+                  <button type="button" data-foto-idx="${i}"
+                          class="btn-mini-foto w-9 h-9 rounded-lg border p-0.5 bg-slate-50 overflow-hidden transition ${i === 0 ? 'border-slate-900' : 'border-slate-200 opacity-75 hover:opacity-100'}">
+                    <img src="${fSrc}" alt="Miniatura ${i + 1}" class="w-full h-full object-contain" />
+                  </button>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            <div class="p-4 cursor-pointer zona-detalle">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${prod.estado || "Nuevo"}</span>
+                <span class="text-[11px] font-semibold text-indigo-600 group-hover:underline">Ver detalle →</span>
+              </div>
+              <h4 class="mt-2 text-base sm:text-lg font-extrabold text-slate-900 leading-snug line-clamp-1">${prod.titulo}</h4>
+              <p class="mt-1.5 text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">${prod.descripcion}</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="px-4 pb-4 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-xl sm:text-2xl font-black text-slate-950">$${Number(prod.precio).toFixed(2)}</span>
+                  ${tieneOferta ? `<span class="text-xs line-through text-slate-400">$${Number(prod.precioAntes).toFixed(2)}</span>` : ""}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="${generarLinkReenviarWhatsApp(prod)}" target="_blank" rel="noopener" title="Reenviar por WhatsApp"
+                   class="w-10 h-10 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center transition text-sm">
+                  📤
+                </a>
+                <button type="button" title="Copiar enlace"
+                        class="btn-copiar w-10 h-10 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center transition text-sm">
+                  🔗
+                </button>
+                <a href="${generarLinkWhatsApp(prod)}" target="_blank" rel="noopener"
+                   class="inline-flex items-center justify-center gap-1 font-extrabold text-xs sm:text-sm px-4 h-10 rounded-xl transition ${prod.disponible ? 'bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 shadow-xs' : 'bg-slate-200 text-slate-400 pointer-events-none'}">
+                  <span>${prod.disponible ? '⚡ Pedir' : 'Agotado'}</span>
+                </a>
+              </div>
+            </div>
+
+            ${usuarioAdmin ? `
+              <div class="bg-amber-50 border-t border-amber-200 px-3 py-2.5 grid grid-cols-3 gap-1.5 text-xs">
+                <button type="button" class="btn-edit py-1.5 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100">✏️ Editar</button>
+                <button type="button" class="btn-toggle py-1.5 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100">
+                  ${prod.disponible ? "Agotar" : "Activar"}
+                </button>
+                <button type="button" class="btn-del py-1.5 bg-rose-600 text-white rounded-lg font-bold hover:bg-rose-700">🗑️ Borrar</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+        const imgPrincipal = card.querySelector(".foto-principal");
+        let fotoActivaCard = 0;
+
+        card.querySelectorAll(".btn-mini-foto").forEach((btnMini) => {
+          btnMini.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = Number(btnMini.dataset.fotoIdx);
+            fotoActivaCard = idx;
+            imgPrincipal.src = galeria[idx];
+            card.querySelectorAll(".btn-mini-foto").forEach((b, i) => {
+              b.className = `btn-mini-foto w-9 h-9 rounded-lg border p-0.5 bg-slate-50 overflow-hidden transition ${i === idx ? 'border-slate-900' : 'border-slate-200 opacity-75 hover:opacity-100'}`;
+            });
+          });
+        });
+
+        card.querySelectorAll(".zona-detalle").forEach(el => {
+          el.addEventListener("click", () => abrirDetalle(prod, fotoActivaCard));
+        });
+
+        card.querySelector(".btn-copiar").addEventListener("click", (e) => {
+          e.stopPropagation();
+          copiarEnlace(prod.id);
+        });
+
+        if (usuarioAdmin) {
+          card.querySelector(".btn-edit").addEventListener("click", (e) => {
+            e.stopPropagation();
+            const fotosActuales = obtenerFotosProducto(prod);
+            document.getElementById("edit-id").value = prod.id;
+            document.getElementById("prod-titulo").value = prod.titulo;
+            document.getElementById("prod-precio").value = prod.precio;
+            document.getElementById("prod-precio-antes").value = prod.precioAntes || "";
+            document.getElementById("prod-categoria").value = prod.categoria;
+            document.getElementById("prod-estado").value = prod.estado;
+            document.getElementById("prod-descripcion").value = prod.descripcion;
+            document.getElementById("prod-disponible").checked = prod.disponible;
+            inputArchivo.value = "";
+            inputUrlImg.value = fotosActuales.length === 1 && !String(fotosActuales[0]).startsWith("data:") ? fotosActuales[0] : "";
+            actualizarPreview(fotosActuales);
+            document.getElementById("btn-guardar-prod").textContent = "Guardar Cambios";
+            document.getElementById("btn-cancelar-edicion").classList.remove("hidden");
+            document.getElementById("panel-admin").scrollIntoView({ behavior: "smooth" });
+          });
+
+          card.querySelector(".btn-toggle").addEventListener("click", async (e) => {
+            e.stopPropagation();
+            await updateDoc(doc(db, "productos", prod.id), { disponible: !prod.disponible });
+            mostrarToast(!prod.disponible ? "Producto activado" : "Marcado como agotado");
+          });
+
+          card.querySelector(".btn-del").addEventListener("click", async (e) => {
+            e.stopPropagation();
+            if (confirm("¿Eliminar este producto?")) {
+              await deleteDoc(doc(db, "productos", prod.id));
+              mostrarToast("Producto eliminado");
+            }
+          });
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    inputBuscador.addEventListener("input", renderizarProductos);
+    btnLimpiarBusqueda.addEventListener("click", () => {
+      inputBuscador.value = "";
+      renderizarProductos();
+      inputBuscador.focus();
+    });
+    checkDisponibles.addEventListener("change", renderizarProductos);
+    selectOrden.addEventListener("change", renderizarProductos);
+
+    document.getElementById("btn-reset-filtros").addEventListener("click", () => {
+      inputBuscador.value = "";
+      checkDisponibles.checked = false;
+      selectOrden.value = "recientes";
+      document.querySelector('.chip-btn[data-cat="Todos"]').click();
+    });
+  </script>
+
+<!-- Botón flotante de WhatsApp de ayuda en esquina inferior derecha -->
+  <a id="btn-wasap-ayuda-flotante" href="#" target="_blank" rel="noopener" title="Ayuda por WhatsApp"
+     class="fixed bottom-6 right-5 z-30 w-11 h-11 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.97] text-white shadow-2xl shadow-emerald-500/30 border border-emerald-300/60 flex items-center justify-center transition">
+    <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
+      <path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.32-1.66a11.84 11.84 0 0 0 5.74 1.46h.01c6.57 0 11.91-5.34 11.91-11.9 0-3.18-1.24-6.17-3.48-8.42zm-8.45 18.31h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.75.98 1-3.66-.24-.38a9.84 9.84 0 0 1-1.51-5.26c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.89a9.81 9.81 0 0 1 2.89 6.99c0 5.45-4.43 9.88-9.86 9.88zm5.41-7.39c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.69.25-1.28.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+  </a>
+
+</body>
+</html>
